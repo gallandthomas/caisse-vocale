@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caisse vocale">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Caisse vocale</title>
+<style>
+:root{--g:#1f6f5c;--g2:#e7f3ef;--r:#c0392b;--bg:#f4f5f3;--tx:#1d2521;--mut:#6b7570;--bd:#d9dedb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+header h1{font-size:18px;margin:0;flex:1}
+header .ph{background:#ffffff33;border-radius:12px;padding:2px 10px;font-weight:700}
+header button{background:#ffffff26;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:15px}
+main{padding:12px;max-width:640px;margin:0 auto;display:grid;gap:12px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px}
+button{font:inherit;cursor:pointer}
+.mic{width:100%;padding:18px;border:0;border-radius:14px;background:var(--g);color:#fff;font-size:20px;font-weight:700}
+.mic.on{background:var(--r)}
+textarea{width:100%;margin-top:10px;border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--g);background:var(--g2);color:var(--g);font-weight:700}
+.row button.ghost{background:#fff;border-color:var(--bd);color:var(--mut)}
+#hint{margin-top:8px;font-size:14px;color:var(--mut)}
+#hint .bad{color:var(--r)}
+.line{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.line:last-child{border-bottom:0}
+.nm{font-weight:600}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:#fff;font-size:20px}
+.qty b{min-width:20px;text-align:center}
+.lt{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);padding:6px 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;margin-top:10px}
+.total b{font-size:32px}
+.ambrow{background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px;margin-bottom:8px}
+.ambrow button{margin:4px 4px 0 0;padding:8px 10px;border-radius:10px;border:1px solid var(--g);background:#fff;color:var(--g);font-weight:600}
+.ambrow button.x{border-color:var(--bd);color:var(--mut)}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pay button{padding:16px 4px;border-radius:12px;border:2px solid var(--bd);background:#fff;font-size:17px;font-weight:700}
+.pay button.sel{border-color:var(--g);background:var(--g);color:#fff}
+#cashBox{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#cashBox input{width:110px;padding:10px;border:1px solid var(--bd);border-radius:10px;font:inherit}
+#change{font-weight:700;color:var(--g)}
+.big{width:100%;margin-top:12px;padding:18px;border:0;border-radius:14px;background:var(--g);color:#fff;font-size:20px;font-weight:800}
+.big:disabled{background:#9fb5ae}
+details summary{font-weight:700;cursor:pointer}
+.dept{margin-top:10px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.grid button{padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:#fff}
+.grid button small{color:var(--mut)}
+dialog{border:0;border-radius:16px;padding:16px;width:min(92vw,560px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 10px;font-size:19px}
+dialog label{display:block;margin-top:10px;font-weight:600;font-size:14px}
+dialog input,dialog select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;font:inherit;margin-top:4px}
+dialog .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+dialog .btns button{padding:10px 14px;border-radius:10px;border:1px solid var(--g);background:var(--g2);color:var(--g);font-weight:700}
+dialog .btns button.pri{background:var(--g);color:#fff}
+pre{white-space:pre-wrap;word-break:break-word;background:#f4f5f3;border-radius:10px;padding:8px;font-size:13px}
+.sale{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.sale .st{font-weight:700;text-align:right}
+.st.sent{color:var(--g)}.st.pending{color:#b7791f}.st.error,.st.check{color:var(--r)}
+.sale button{grid-column:1/3;padding:8px;border-radius:8px;border:1px solid var(--r);background:#fff;color:var(--r);font-weight:700}
+.tots{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tots div{flex:1;min-width:90px;background:var(--g2);border-radius:10px;padding:8px;text-align:center}
+.tots b{display:block;font-size:18px}
+.overlay{position:fixed;inset:0;background:#1f6f5cf2;color:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+.overlay .no{font-size:72px;font-weight:900;line-height:1}
+.overlay .sub{font-size:22px}
+.overlay .warn{background:#fff;color:var(--r);border-radius:10px;padding:8px 12px;font-size:15px;max-width:420px}
+.overlay button{margin-top:16px;padding:16px 40px;border:0;border-radius:14px;background:#fff;color:var(--g);font-size:20px;font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Caisse vocale</h1>
+  <span class="ph" id="phName">A</span>
+  <button id="btnHist">Ventes</button>
+  <button id="btnSet">⚙</button>
+</header>
+
+<main>
+  <section class="card">
+    <button id="mic" class="mic">🎤 Dicter la commande</button>
+    <textarea id="say" rows="2" placeholder="Ex : deux gaufres chocolat et un café, en espèces"></textarea>
+    <div class="row"><button id="btnAdd">Ajouter</button><button id="btnClear" class="ghost">Tout effacer</button></div>
+    <div id="hint"></div>
+  </section>
+
+  <section class="card">
+    <div id="amb"></div>
+    <div id="lines"></div>
+    <div class="total"><span>Total</span><b id="total">0,00 €</b></div>
+  </section>
+
+  <section class="card">
+    <div class="pay" id="pay"></div>
+    <div id="cashBox" hidden>
+      <label for="given">Reçu</label>
+      <input id="given" inputmode="decimal" placeholder="0">
+      <span id="change"></span>
+    </div>
+    <button id="validate" class="big" disabled>Valider la commande</button>
+  </section>
+
+  <details class="card">
+    <summary>Ajouter à la main</summary>
+    <div id="grid"></div>
+  </details>
+</main>
+
+<dialog id="dlgSet">
+  <h2>Réglages</h2>
+  <label>Nom de ce téléphone (une lettre : A, B…)<input id="sPhone" maxlength="3"></label>
+  <label>SHOPID Kash<input id="sShop" autocomplete="off"></label>
+  <label>APIKEY Kash<input id="sKey" type="password" autocomplete="off"></label>
+  <label>Mode de service dans Kash
+    <select id="sDel"><option value="0">À emporter</option><option value="2">Sur place</option><option value="4">Au comptoir</option></select>
+  </label>
+  <label>Adresse du serveur Kash<input id="sUrl" autocomplete="off"></label>
+  <div class="btns">
+    <button id="btnTest">Tester la connexion</button>
+    <button id="btnSync">Mettre à jour les produits</button>
+  </div>
+  <pre id="setOut" hidden></pre>
+  <div class="btns">
+    <button class="pri" id="btnSave">Enregistrer</button>
+    <button id="btnSetClose">Fermer</button>
+  </div>
+</dialog>
+
+<dialog id="dlgHist">
+  <h2>Ventes du jour (ce téléphone)</h2>
+  <div class="tots" id="tots"></div>
+  <div id="hist"></div>
+  <div class="btns"><button id="btnHistClose">Fermer</button></div>
+</dialog>
+
+<div class="overlay" id="done" hidden>
+  <div class="sub" id="doneLbl">Commande</div>
+  <div class="no" id="doneNo">A-001</div>
+  <div class="sub" id="doneSum"></div>
+  <div class="warn" id="doneWarn" hidden></div>
+  <button id="doneOk">OK</button>
+</div>
+<div id="toast"></div>
+
+<script>
+// ==PARSER==
+const DEFAULT_CATALOG=[
+{id:37142811,name:"Hot dog ketchup",price:2.5,dept:"Hot dog"},
+{id:37142813,name:"Hot dog nature",price:2.5,dept:"Hot dog"},
+{id:37142814,name:"Hot dog moutarde",price:2.5,dept:"Hot dog"},
+{id:37142815,name:"Hot dog mayo ketchup",price:2.5,dept:"Hot dog"},
+{id:37338075,name:"Hot dog mayo",price:2.5,dept:"Hot dog"},
+{id:37343785,name:"Hot dog mayo moutarde",price:2.5,dept:"Hot dog"},
+{id:37142816,name:"Gaufre nature",price:2,dept:"Gaufre"},
+{id:37142832,name:"Gaufre chocolat",price:2,dept:"Gaufre"},
+{id:37142833,name:"Gaufre sucre glace",price:2,dept:"Gaufre"},
+{id:37679571,name:"Beignet chocolat",price:2,dept:"Beignet"},
+{id:37142834,name:"Croque monsieur",price:2.5,dept:"Croque monsieur"},
+{id:37765529,name:"Panini jambon-emmental",price:4,dept:"Panini"},
+{id:38063565,name:"Panini dinde",price:4,dept:"Panini"},
+{id:37343776,name:"Frites nature",price:2,dept:"Frites"},
+{id:37343777,name:"Frites Mayo",price:2,dept:"Frites"},
+{id:37343779,name:"Frites Ketchup",price:2,dept:"Frites"},
+{id:37343780,name:"Frites Mayo Ketchup",price:2,dept:"Frites"},
+{id:37343782,name:"Frites Mayo Moutarde",price:2,dept:"Frites"},
+{id:37142835,name:"Chips",price:1,dept:"Snack divers"},
+{id:37142836,name:"Bonbons (sachet haribo)",price:1.5,dept:"Bonbons"},
+{id:37142838,name:"Coca cola",price:1,dept:"Boissons"},
+{id:37765535,name:"Tropical",price:1,dept:"Boissons"},
+{id:37765536,name:"Ice tea",price:1,dept:"Boissons"},
+{id:37142858,name:"Bière verre",price:2.5,dept:"Boissons"},
+{id:37142859,name:"Bière pichet 1L",price:10,dept:"Boissons"},
+{id:37765538,name:"Vin blanc",price:2,dept:"Boissons"},
+{id:37689982,name:"verre d'eau",price:0,dept:"Boissons"},
+{id:37765530,name:"Bouteille d'eau 1L5",price:2,dept:"Autre manifs"},
+{id:37279983,name:"Café",price:1,dept:"Autre manifs"},
+{id:37765532,name:"Thé",price:1,dept:"Autre manifs"},
+{id:37279984,name:"Carte journée",price:6,dept:"Cartes quine loto"},
+{id:37279986,name:"Carte journée X 3",price:15,dept:"Cartes quine loto"},
+{id:37279987,name:"Carte Super quine",price:3,dept:"Cartes quine loto"}
+];
+const PAYMENTS=[
+{key:"cash",id:31699367,label:"Espèces"},
+{key:"card",id:32027834,label:"CB"},
+{key:"cheque",id:31742368,label:"Chèque"}
+];
+const NUMW={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20};
+const SEP=new Set(['et','plus','puis','aussi','ensuite']);
+const STOP=new Set(['de','du','des','d','la','le','les','l','au','aux','a','avec','sans','pour','s','il','vous','plait','svp','alors','voila','merci','je','j','voudrais','veux','prendrai','prends','prend','donne','donnez','moi','ce','ca','sera','commande','total','euro','euros','ok','bonjour','salut','en','par','payer','paye','paiement','regle','reglement','c','est','mets','mettez','ajoute','ajoutez','encore','sur']);
+const PAYPAT=[
+ ['cash',/\b(?:(?:en|par|avec|paye|payer|paiement|reglement)\s+)?(?:especes?|liquide|cash)\b/],
+ ['cheque',/\b(?:(?:en|par|avec|paye|payer|paiement|reglement)\s+)?cheques?\b/],
+ ['card',/\b(?:(?:en|par|avec|paye|payer|paiement|reglement)\s+)?(?:cb|carte bancaire|carte bleue|sans contact)\b|\b(?:en|par|avec|paye|payer|paiement|reglement)\s+(?:la\s+)?carte\b/]
+];
+function norm(s){
+  s=String(s).toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  s=s.replace(/[’'`´]/g,' ').replace(/[-_]/g,' ').replace(/,/g,' et ').replace(/[^a-z0-9 ]/g,' ');
+  return s.replace(/\s+/g,' ').trim();
+}
+function syn(s){
+  return s.replace(/\bhot ?dogs?\b/g,'hot dog').replace(/\bmayonnaise\b/g,'mayo').replace(/\bicetea\b/g,'ice tea')
+   .replace(/\bcocas?\b(?! cola)/g,'coca cola').replace(/\bgauffres?\b/g,'gaufre').replace(/\bpanini?s?\b/g,'panini')
+   .replace(/\bchocolats?\b/g,'chocolat').replace(/\bbiere(s)?\b/g,'biere');
+}
+function stem(t){return (t.length>3&&/[sx]$/.test(t))?t.slice(0,-1):t}
+function lev(a,b){
+  const m=a.length,n=b.length,d=[];
+  for(let i=0;i<=m;i++){d[i]=[i];}
+  for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function tokMatch(a,b){
+  if(a===b)return true;
+  const mn=Math.min(a.length,b.length);
+  if(mn>=4&&(a.startsWith(b)||b.startsWith(a)))return true;
+  if(a.length>=5&&b.length>=5&&lev(a,b)<=1)return true;
+  return false;
+}
+function prodTokens(name){
+  return syn(norm(name)).split(' ').filter(t=>t&&!STOP.has(t)).map(stem);
+}
+function prep(list){list.forEach(p=>{p.toks=prodTokens(p.name)});return list}
+function scoreSeg(seg,p){
+  const used=new Set();let m=0;
+  for(const s of seg){
+    for(let i=0;i<p.toks.length;i++){
+      if(!used.has(i)&&tokMatch(s,p.toks[i])){used.add(i);m++;break}
+    }
+  }
+  if(!m)return 0;
+  const P=m/seg.length,R=m/p.toks.length;
+  return 2*P*R/(P+R);
+}
+function pickProduct(seg,catalog){
+  const sc=catalog.map(p=>({p,s:scoreSeg(seg,p)})).filter(x=>x.s>=0.4).sort((a,b)=>b.s-a.s);
+  if(!sc.length)return {none:true};
+  const top=sc[0].s,near=top>=0.999?sc.filter(x=>x.s>=0.999):sc.filter(x=>top-x.s<=0.2);
+  if(near.length===1)return {product:near[0].p};
+  return {candidates:near.slice(0,6).map(x=>x.p)};
+}
+function isNum(t){return /^\d{1,3}$/.test(t)||Object.prototype.hasOwnProperty.call(NUMW,t)}
+function numVal(t){return /^\d+$/.test(t)?parseInt(t,10):NUMW[t]}
+function extractPay(t){
+  let pay=null;
+  for(const [k,re] of PAYPAT){
+    if(re.test(t)){pay=pay||k;t=t.replace(new RegExp(re.source,'g'),' ')}
+  }
+  t=t.replace(/\s+/g,' ').trim();
+  const m=/^(.*\S)\s+carte$/.exec(t);
+  if(m){
+    const last=m[1].split(' ').pop();
+    if(!isNum(last)){pay=pay||'card';t=m[1]}
+  }
+  return {text:t,pay};
+}
+function parseOrder(text,catalog){
+  const ex=extractPay(syn(norm(text)));
+  const toks=ex.text.split(' ').filter(Boolean);
+  const segs=[];let cur={qty:null,toks:[]};
+  const push=()=>{if(cur.toks.length)segs.push(cur);cur={qty:null,toks:[]}};
+  for(const t of toks){
+    if(isNum(t)){push();cur.qty=numVal(t);continue}
+    if(SEP.has(t)){push();continue}
+    if(STOP.has(t))continue;
+    cur.toks.push(stem(t));
+  }
+  push();
+  const lines=[],amb=[],unknown=[];
+  for(const s of segs){
+    const qty=s.qty||1;
+    const r=pickProduct(s.toks,catalog);
+    if(r.product)lines.push({id:r.product.id,qty});
+    else if(r.candidates)amb.push({qty,cands:r.candidates.map(p=>p.id)});
+    else unknown.push(s.toks.join(' '));
+  }
+  return {lines,amb,unknown,pay:ex.pay};
+}
+// ==END PARSER==
+
+const $=id=>document.getElementById(id);
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=c=>(c/100).toFixed(2).replace('.',',')+' €';
+
+let settings=Object.assign({phone:'A',shopId:'',apiKey:'',delivery:'0',endpoint:'https://mcp.kash.click/mcp'},LS.get('cv_settings',{}));
+let catalog=prep(LS.get('cv_catalog',null)||JSON.parse(JSON.stringify(DEFAULT_CATALOG)));
+let cart=[],amb=[],payKey=null;
+let sales=LS.get('cv_sales',[]);
+const byId=id=>catalog.find(p=>p.id===id);
+const cents=p=>Math.round(p.price*100);
+const totalC=()=>cart.reduce((s,l)=>{const p=byId(l.id);return s+(p?cents(p)*l.qty:0)},0);
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function persistSales(){sales=sales.slice(-300);LS.set('cv_sales',sales)}
+
+function addToCart(id,qty){
+  const l=cart.find(x=>x.id===id);
+  if(l)l.qty+=qty;else cart.push({id,qty});
+}
+function applyParse(text){
+  const r=parseOrder(text,catalog);
+  r.lines.forEach(l=>addToCart(l.id,l.qty));
+  amb=amb.concat(r.amb);
+  if(r.pay)payKey=r.pay;
+  const h=[];
+  if(r.unknown.length)h.push('<span class="bad">Non reconnu : « '+esc(r.unknown.join(' / '))+' »</span>');
+  if(!r.lines.length&&!r.amb.length&&!r.pay&&!r.unknown.length)h.push('<span class="bad">Rien compris, réessaie.</span>');
+  $('hint').innerHTML=(text?'Entendu : « '+esc(text)+' »<br>':'')+h.join('<br>');
+  render();
+}
+
+function render(){
+  const box=$('lines');
+  box.innerHTML=cart.length?'':'<div class="empty">Rien pour l’instant. Appuie sur le micro.</div>';
+  cart.forEach((l,i)=>{
+    const p=byId(l.id);if(!p)return;
+    const d=document.createElement('div');d.className='line';
+    d.innerHTML='<div class="nm">'+esc(p.name)+'</div><div class="qty"><button data-a="m" data-i="'+i+'">−</button><b>'+l.qty+'</b><button data-a="p" data-i="'+i+'">+</button></div><div class="lt">'+fmt(cents(p)*l.qty)+'</div>';
+    box.appendChild(d);
+  });
+  const ab=$('amb');ab.innerHTML='';
+  amb.forEach((a,k)=>{
+    const d=document.createElement('div');d.className='ambrow';
+    d.innerHTML='Précise : <b>'+a.qty+' ×</b> '+a.cands.map(id=>'<button data-k="'+k+'" data-id="'+id+'">'+esc(byId(id).name)+'</button>').join('')+'<button class="x" data-k="'+k+'" data-id="0">Ignorer</button>';
+    ab.appendChild(d);
+  });
+  $('total').textContent=fmt(totalC());
+  $('pay').innerHTML=PAYMENTS.map(p=>'<button data-p="'+p.key+'" class="'+(payKey===p.key?'sel':'')+'">'+p.label+'</button>').join('');
+  $('cashBox').hidden=payKey!=='cash';
+  updChange();
+  $('validate').disabled=!cart.length||!payKey||amb.length>0;
+}
+function updChange(){
+  const g=parseFloat(String($('given').value).replace(',','.'));
+  if(isFinite(g)&&g>0){
+    const diff=Math.round(g*100)-totalC();
+    $('change').textContent=diff>=0?'À rendre : '+fmt(diff):'Il manque '+fmt(-diff);
+  }else $('change').textContent='';
+}
+
+$('lines').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i;
+  if(b.dataset.a==='p')cart[i].qty++;
+  else{cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1)}
+  render();
+});
+$('amb').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=+b.dataset.k,id=+b.dataset.id;
+  if(id)addToCart(id,amb[k].qty);
+  amb.splice(k,1);render();
+});
+$('pay').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  payKey=b.dataset.p;render();
+});
+$('given').addEventListener('input',updChange);
+
+function buildGrid(){
+  const by={};catalog.forEach(p=>{(by[p.dept||'Autres']=by[p.dept||'Autres']||[]).push(p)});
+  $('grid').innerHTML=Object.keys(by).map(d=>'<div class="dept">'+esc(d)+'</div><div class="grid">'+by[d].map(p=>'<button data-id="'+p.id+'">'+esc(p.name)+' <small>'+fmt(cents(p))+'</small></button>').join('')+'</div>').join('');
+}
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  addToCart(+b.dataset.id,1);render();
+});
+
+$('btnAdd').onclick=()=>{const t=$('say').value.trim();if(!t)return;applyParse(t);$('say').value=''};
+$('btnClear').onclick=()=>{cart=[];amb=[];payKey=null;$('say').value='';$('given').value='';$('hint').innerHTML='';render()};
+
+// --- Dictée ---
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+$('mic').onclick=()=>{
+  if(!SR){toast('Dictée indisponible ici : utilise le micro du clavier dans la zone de texte.');$('say').focus();return}
+  if(listening){rec.stop();return}
+  rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  let finalTxt='';
+  rec.onstart=()=>{listening=true;$('mic').classList.add('on');$('mic').textContent='⏹ J’écoute… (appuie pour arrêter)'};
+  rec.onresult=e=>{
+    let txt='',fin=false;
+    for(let i=0;i<e.results.length;i++){txt+=e.results[i][0].transcript+' ';if(e.results[i].isFinal)fin=true}
+    $('say').value=txt.trim();
+    if(fin)finalTxt=txt.trim();
+  };
+  rec.onerror=e=>{
+    const m={'not-allowed':'Micro refusé : autorise-le dans les réglages du navigateur.','no-speech':'Rien entendu.','audio-capture':'Micro introuvable.','network':'Pas de réseau pour la dictée.'};
+    toast(m[e.error]||('Erreur dictée : '+e.error));
+  };
+  rec.onend=()=>{
+    listening=false;$('mic').classList.remove('on');$('mic').textContent='🎤 Dicter la commande';
+    const t=finalTxt||$('say').value.trim();
+    if(t){applyParse(t);$('say').value=''}
+  };
+  try{rec.start()}catch(err){toast('Impossible de démarrer le micro.')}
+};
+
+// --- Client Kash (serveur MCP) ---
+let sessionId=null,initDone=false,rid=0;
+function resetSession(){sessionId=null;initDone=false}
+async function rpc(body,wantResp,timeoutMs){
+  const headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'};
+  if(sessionId)headers['Mcp-Session-Id']=sessionId;
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),timeoutMs||25000);
+  let r;
+  try{r=await fetch(settings.endpoint,{method:'POST',headers,body:JSON.stringify(body),signal:ctl.signal})}
+  finally{clearTimeout(to)}
+  const sid=r.headers.get('mcp-session-id');if(sid)sessionId=sid;
+  if(!r.ok&&r.status!==202){const e=new Error('Serveur Kash : erreur HTTP '+r.status);e.http=r.status;throw e}
+  if(!wantResp)return null;
+  const ct=r.headers.get('content-type')||'';const txt=await r.text();
+  if(ct.includes('text/event-stream')){
+    let found=null;
+    txt.split(/\r?\n/).forEach(line=>{
+      if(line.startsWith('data:')){try{const j=JSON.parse(line.slice(5).trim());if(j.id===body.id||!found)found=j}catch(e){}}
+    });
+    if(!found)throw new Error('Réponse vide du serveur Kash');
+    return found;
+  }
+  return JSON.parse(txt);
+}
+async function mcpInit(){
+  if(initDone)return;
+  await rpc({jsonrpc:'2.0',id:++rid,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'caisse-vocale',version:'1.0'}}},true,15000);
+  try{await rpc({jsonrpc:'2.0',method:'notifications/initialized'},false,10000)}catch(e){}
+  initDone=true;
+}
+async function mcpCall(name,args,retry){
+  await mcpInit();
+  let res;
+  try{
+    res=await rpc({jsonrpc:'2.0',id:++rid,method:'tools/call',params:{name,arguments:args}},true,25000);
+  }catch(e){
+    if(e.name==='AbortError'){e.ambiguous=true;e.message='Pas de réponse de Kash (délai dépassé)'}
+    else if(e instanceof TypeError){e.message='Réseau coupé ou accès refusé par le navigateur'}
+    else if(e.http===404&&!retry){resetSession();return mcpCall(name,args,true)}
+    throw e;
+  }
+  if(res.error)throw new Error(res.error.message||'Erreur Kash');
+  const content=(res.result&&res.result.content)||[];
+  const text=content.map(c=>c.text||'').join('\n');
+  if(res.result&&res.result.isError)throw new Error(text||'Kash a refusé la demande');
+  return {text,raw:res.result};
+}
+function findNo(text){
+  let j;try{j=JSON.parse(text)}catch(e){return null}
+  const want=/^(idorder|order_?id|idcommande|id_commande|ordernumber|numcommande|numero|number|ticket|ticketnumber|id)$/i;
+  const seen=[];
+  (function walk(o,depth){
+    if(o&&typeof o==='object'&&depth<4){
+      for(const k of Object.keys(o)){
+        if(want.test(k)&&(typeof o[k]==='string'||typeof o[k]==='number')&&String(o[k]).length<20)seen.push(String(o[k]));
+        else walk(o[k],depth+1);
+      }
+    }
+  })(j,0);
+  return seen[0]||null;
+}
+function findArray(o,depth=0){
+  if(Array.isArray(o))return o;
+  if(o&&typeof o==='object'&&depth<3){for(const k of Object.keys(o)){const r=findArray(o[k],depth+1);if(r&&r.length)return r}}
+  return null;
+}
+
+// --- Envoi d'une vente ---
+async function sendSale(sale){
+  if(!settings.shopId||!settings.apiKey){sale.status='pending';sale.msg='Identifiants Kash non renseignés (⚙)';persistSales();return sale}
+  const pay=PAYMENTS.find(p=>p.key===sale.pay);
+  const args={
+    shopId:settings.shopId,apiKey:settings.apiKey,payment:pay.id,deliveryMethod:+settings.delivery,
+    items:sale.items.map(l=>({type:'catalog',productId:l.id,quantity:l.qty})),
+    privateComment:'Caisse vocale '+sale.no
+  };
+  try{
+    const r=await mcpCall('sale_create',args);
+    sale.status='sent';sale.kashNo=findNo(r.text);sale.raw=r.text.slice(0,400);sale.msg='';
+  }catch(e){
+    sale.status=e.ambiguous?'check':'error';sale.msg=String(e.message||e);
+  }
+  persistSales();return sale;
+}
+function nextNo(){
+  const key='cv_counter_'+today();
+  const n=(LS.get(key,0)||0)+1;LS.set(key,n);
+  return (settings.phone||'A').toUpperCase()+'-'+String(n).padStart(3,'0');
+}
+$('validate').onclick=async()=>{
+  if(!cart.length||!payKey||amb.length)return;
+  const btn=$('validate');btn.disabled=true;btn.textContent='Envoi…';
+  const sale={no:nextNo(),day:today(),time:new Date().toTimeString().slice(0,5),pay:payKey,totalC:totalC(),
+    items:cart.map(l=>({id:l.id,qty:l.qty,name:byId(l.id).name})),status:'pending',msg:''};
+  sales.push(sale);persistSales();
+  await sendSale(sale);
+  btn.textContent='Valider la commande';
+  showDone(sale);
+  cart=[];amb=[];payKey=null;$('given').value='';$('hint').innerHTML='';render();
+};
+function showDone(sale){
+  $('doneLbl').textContent=sale.status==='sent'?'Commande enregistrée':'Commande à vérifier';
+  $('doneNo').textContent=sale.kashNo?('n° '+sale.kashNo):sale.no;
+  const pl=PAYMENTS.find(p=>p.key===sale.pay).label;
+  $('doneSum').textContent=fmt(sale.totalC)+' · '+pl+(sale.kashNo?' · réf. '+sale.no:'');
+  const w=$('doneWarn');
+  if(sale.status==='sent')w.hidden=true;
+  else{w.hidden=false;w.textContent=(sale.status==='check'?'Envoi incertain : vérifie dans Kash avant de renvoyer. ':'Pas envoyée à Kash. Elle est gardée dans « Ventes ». ')+sale.msg}
+  $('done').hidden=false;
+}
+$('doneOk').onclick=()=>{$('done').hidden=true};
+
+// --- Historique ---
+const ST={sent:'Envoyée',pending:'À envoyer',error:'Échec',check:'À vérifier'};
+function renderHist(){
+  const list=sales.filter(s=>s.day===today());
+  const sum={cash:0,card:0,cheque:0};list.forEach(s=>{sum[s.pay]+=s.totalC});
+  $('tots').innerHTML=PAYMENTS.map(p=>'<div>'+p.label+'<b>'+fmt(sum[p.key])+'</b></div>').join('')+'<div>Total<b>'+fmt(sum.cash+sum.card+sum.cheque)+'</b></div>';
+  $('hist').innerHTML=list.length?list.slice().reverse().map(s=>{
+    const i=sales.indexOf(s);
+    return '<div class="sale"><div><b>'+esc(s.no)+'</b>'+(s.kashNo?' (Kash n° '+esc(s.kashNo)+')':'')+' · '+s.time+'<br>'+esc(s.items.map(l=>l.qty+'× '+l.name).join(', '))+'<br>'+fmt(s.totalC)+' · '+PAYMENTS.find(p=>p.key===s.pay).label+'</div><div class="st '+s.status+'">'+ST[s.status]+'</div>'
+     +(s.status!=='sent'?'<button data-i="'+i+'">'+(s.status==='check'?'Renvoyer (vérifier dans Kash d’abord)':'Envoyer')+'</button>':'')+(s.msg?'<div style="grid-column:1/3;color:var(--r)">'+esc(s.msg)+'</div>':'')+'</div>';
+  }).join(''):'<div class="empty">Aucune vente aujourd’hui.</div>';
+}
+$('btnHist').onclick=()=>{renderHist();$('dlgHist').showModal()};
+$('btnHistClose').onclick=()=>$('dlgHist').close();
+$('hist').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const s=sales[+b.dataset.i];
+  if(s.status==='check'&&!confirm('Kash a peut-être déjà reçu cette vente. Renvoyer quand même ?'))return;
+  b.disabled=true;b.textContent='Envoi…';
+  await sendSale(s);renderHist();
+});
+
+// --- Réglages ---
+function readForm(){
+  settings.phone=$('sPhone').value.trim()||'A';settings.shopId=$('sShop').value.trim();settings.apiKey=$('sKey').value.trim();
+  settings.delivery=$('sDel').value;settings.endpoint=$('sUrl').value.trim()||'https://mcp.kash.click/mcp';
+  resetSession();
+}
+function out(t){const o=$('setOut');o.hidden=false;o.textContent=t}
+$('btnSet').onclick=()=>{
+  $('sPhone').value=settings.phone;$('sShop').value=settings.shopId;$('sKey').value=settings.apiKey;$('sDel').value=settings.delivery;$('sUrl').value=settings.endpoint;
+  $('setOut').hidden=true;$('dlgSet').showModal();
+};
+$('btnSetClose').onclick=()=>$('dlgSet').close();
+$('btnSave').onclick=()=>{readForm();LS.set('cv_settings',settings);$('phName').textContent=settings.phone.toUpperCase();$('dlgSet').close();toast('Réglages enregistrés')};
+$('btnTest').onclick=async()=>{
+  readForm();out('Test en cours…');
+  try{const r=await mcpCall('data_list_payments_modes',{shopId:settings.shopId,apiKey:settings.apiKey,format:'json'});out('Connexion OK.\n'+r.text.slice(0,300))}
+  catch(e){out('Échec : '+(e.message||e))}
+};
+$('btnSync').onclick=async()=>{
+  readForm();out('Mise à jour des produits…');
+  try{
+    const r=await mcpCall('data_list_products',{shopId:settings.shopId,apiKey:settings.apiKey,format:'json'});
+    const arr=findArray(JSON.parse(r.text));
+    if(!arr)throw new Error('Réponse inattendue de Kash');
+    const list=[];
+    arr.forEach(o=>{
+      const id=+(o.id||o.idArticle||o.productId||0),name=o.name||o.nom||o.title||o.label;
+      const price=Number(String(o.price!==undefined?o.price:(o.prix!==undefined?o.prix:'')).replace(',','.'));
+      if(!id||!name||!isFinite(price))return;
+      if(o.unavailable===true||o.shop_hidden===true)return;
+      list.push({id,name:String(name),price,dept:o.department_name||o.departmentName||o.rayon||'Autres'});
+    });
+    if(!list.length)throw new Error('Aucun produit reconnu dans la réponse');
+    catalog=prep(list);LS.set('cv_catalog',list.map(({toks,...p})=>p));buildGrid();render();
+    out(list.length+' produits mis à jour.');
+  }catch(e){out('Échec : '+(e.message||e)+'\nLa carte actuelle est conservée.')}
+};
+
+$('phName').textContent=(settings.phone||'A').toUpperCase();
+buildGrid();render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
